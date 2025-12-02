@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.17.1",
+    "@stackframe/stack": "^2.8.54",
     "next": "16.0.6",
     "prisma": "^6.17.1",
     "react": "19.2.0",
