@@ -13,9 +13,12 @@ async function main () {
             price: (Math.random() * 90 + 10).toFixed(2),
             quantity: Math.floor(Math.random() * 20),
             lowStockAt: 5,
-            createAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * (i * 5)),
+            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * (i * 5)),
         })),
     });
+
+    console.log("Seed data created succesfully!");
+    console.log(`Created 25 products for user ID: ${demoUserId}`);
 }
 
 main()
