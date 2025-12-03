@@ -99,6 +99,51 @@ export default async function DashboardPage() {
                         </div>
                     </div>
                 </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    {/* Stock Level */}
+                    <div className="bg-[#1f352d]/80 backdrop-blur rounded-lg border border-[#586a5d] p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-lg font-semibold text-white">
+                                Stock Levels
+                            </h2>
+                        </div>
+                        <div className="space-y-3">
+                            {recent.map((product, key) => {
+                                const stockLevel = 
+                                    product.quantity === 0 
+                                        ? 0 
+                                        : product.quantity <= (product.lowStockAt || 5) 
+                                        ? 1
+                                        : 2;
+
+                                const bgColors = [
+                                    "bg-[#FF2800]",
+                                    "bg-[#e5de00]",
+                                    "bg-[#00ff00]",
+                                ];
+                                const textColors = [
+                                    "text-[#FF2800]",
+                                    "text-[#e5de00]",
+                                    "text-[#00ff00]",
+                                ];
+                                return (
+                                    <div 
+                                    key={key}
+                                    className="flex items-center justify-between p-3 rounded-lg border-b border-[#cdd1c3]/30 ">
+                                        <div className="flex items-center space-x-3">
+                                            <div className={`w-3 h-3 rounded-full ${bgColors[stockLevel]}`} />
+                                            <span className="text-sm font-medium text-[#cdd1c3] font-sans">{product.name}</span>
+                                        </div>
+                                        <div className={`text-sm font-medium font-sans ${textColors[stockLevel]}`}>
+                                            {product.quantity} (units)
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
     );
