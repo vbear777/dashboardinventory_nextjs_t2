@@ -28,6 +28,18 @@ export default async function DashboardPage() {
         0
     );
 
+    const inStockCount = allProducts.filter((p) => Number(p.quantity) > 5).length;
+    const lowStockCount = allProducts.filter(
+        (p) => Number(p.quantity) <= 5 && Number(p.quantity) >= 1
+    ).length;
+    const outOfStockCount = allProducts.filter(
+        (p) => Number(p.quantity) === 0
+    ).length;
+
+    const inStockPercentage = totalProducts > 0 ? Math.round((inStockCount / totalProducts) * 100) : 0;
+    const lowStockPercentage = totalProducts > 0 ? Math.round((lowStockCount / totalProducts) * 100) : 0;
+    const outOfStockPercentage = totalProducts > 0 ? Math.round((outOfStockCount / totalProducts) * 100) : 0;
+
     const now = new Date();
     const weeklyProductsData = []
 
@@ -58,6 +70,13 @@ export default async function DashboardPage() {
         orderBy: { createdAt: "desc" },
         take: 5,
     });
+
+    const percentage = inStockPercentage;
+
+    const radius = 70;
+    const circumference = 2 * Math.PI * radius;
+    const progress = (percentage / 100) * circumference;
+
 
     return ( 
         <div className="min-h-screen bg-[url('/images/aurorabg.jpg')] bg-cover bg-center bg-no-repeat">
@@ -179,7 +198,86 @@ export default async function DashboardPage() {
                             })}
                         </div>
                     </div>
-                </div>
+
+                    {/* Efficiency */}
+                    <div className="bg-[#1f352d]/70 backdrop-blur rounded-lg border border-[#586a5d] p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-lg font-semibold text-white">
+                                Efficiency
+                            </h2>
+                        </div>
+
+                        <div className="flex items-center justify-center">
+                            <div className="relative w-full max-w-[240px] aspect-square flex items-center justify-center">
+                                <svg
+                                    className="w-full h-full"
+                                    viewBox="0 0 180 180"
+                                >
+                                    <defs>
+                                        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stopColor="#81bc9aff" />
+                                            <stop offset="40%" stopColor="#AEEFC5" />
+                                            <stop offset="100%" stopColor="#d6f6e7ff" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <circle
+                                        cx="90"
+                                        cy="90"
+                                        r="70"
+                                        fill="none"
+                                        stroke="#2e463d"
+                                        strokeWidth="10"
+                                    />
+
+                                    <circle
+                                        cx="90"
+                                        cy="90"
+                                        r="70"
+                                        fill="none"
+                                        stroke="url(#progressGradient)"
+                                        strokeWidth="10"
+                                        strokeDasharray={circumference}
+                                        strokeDashoffset={circumference - progress}
+                                        strokeLinecap="round"
+                                        transform="rotate(-90 90 90)"
+                                    />
+                                </svg>
+
+                                <div className="absolute text-center">
+                                    <div className="text-2xl font-bold text-[#cdd1c3]">
+                                        {percentage}%
+                                    </div>
+                                    <div className="text-sm text-[#cdd1c3]">In Stock</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 space-y-2">
+                            <div className="flex items-center justify-between text-sm text-white">
+                                <div className="flex items-center space-x-2">
+                                    <div className="w-3 h-3 rounded-full bg-[#81bc9aff]" />
+                                    <span>In Stock ({percentage}%)</span>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm text-white">
+                                <div className="flex items-center space-x-2">
+                                    <div className="w-3 h-3 rounded-full bg-[#AEEFC5]" />
+                                    <span>Low Stock ({lowStockPercentage}%)</span>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm text-white">
+                                <div className="flex items-center space-x-2">
+                                    <div className="w-3 h-3 rounded-full bg-[#d6f6e7ff]" />
+                                    <span>Out of Stock ({outOfStockPercentage}%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> 
             </main>
         </div>
     );
