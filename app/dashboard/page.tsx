@@ -2,6 +2,7 @@ import Sidebar from "@/components/sidebar";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { TrendingUp } from "lucide-react";
+import ProductsChart from "@/components/products-chart";
 
 export default async function DashboardPage() {
     const user = await getCurrentUser();
@@ -26,6 +27,31 @@ export default async function DashboardPage() {
         (sum, product) => sum + Number(product.price) * Number(product.quantity),
         0
     );
+
+    const now = new Date();
+    const weeklyProductsData = []
+
+    for (let i = 11; i >= 0; i--) {
+        const weekStart = new Date(now);
+        weekStart.setDate(weekStart.getDate() - i * 7);
+        weekStart.setHours(0, 0, 0, 0);
+
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        weekEnd.setHours(23, 59, 59, 999);
+
+        const weekLabel = `${String(weekStart.getMonth() + 1).padStart(2, "0")}/${String(weekStart.getDate() + 1).padStart(2, "0")}`;
+
+        const weekProducts = allProducts.filter((product) => {
+            const productDate = new Date(product.createdAt)
+            return productDate >= weekStart && productDate <= weekEnd;
+        });
+
+        weeklyProductsData.push({
+            week: weekLabel,
+            products: weekProducts.length,
+        });
+    }
 
     const recent = await prisma.product.findMany({
         where: { userId },
@@ -64,10 +90,10 @@ export default async function DashboardPage() {
                                 </div>
                                 <div className="text-sm text-[#cdd1c3]">Total Product</div>
                                 <div className="flex items-center justify-center mt-1">
-                                    <span className="text-x5 text-[#fcc200]">
+                                    <span className="text-x5 text-[#ffd700]">
                                         +{totalProducts}
                                     </span>
-                                    <TrendingUp className="w-3 h-3 text-[#fcc200] ml-1" />
+                                    <TrendingUp className="w-3 h-3 text-[#ffd700] ml-1" />
                                 </div>
                             </div>
 
@@ -77,10 +103,10 @@ export default async function DashboardPage() {
                                 </div>
                                 <div className="text-sm text-[#cdd1c3]">Total Value</div>
                                 <div className="flex items-center justify-center mt-1">
-                                    <span className="text-x5 text-[#fcc200]">
+                                    <span className="text-x5 text-[#ffd700]">
                                         ${Number(totalValue).toFixed(0)}
                                     </span>
-                                    <TrendingUp className="w-3 h-3 text-[#fcc200] ml-1" />
+                                    <TrendingUp className="w-3 h-3 text-[#ffd700] ml-1" />
                                 </div>
                             </div>
 
@@ -90,12 +116,22 @@ export default async function DashboardPage() {
                                 </div>
                                 <div className="text-sm text-[#cdd1c3]">Low Stock</div>
                                 <div className="flex items-center justify-center mt-1">
-                                    <span className="text-x5 text-[#fcc200]">
+                                    <span className="text-x5 text-[#ffd700]">
                                         +{lowStock}
                                     </span>
-                                    <TrendingUp className="w-3 h-3 text-[#fcc200] ml-1" />
+                                    <TrendingUp className="w-3 h-3 text-[#ffd700] ml-1" />
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    {/* Timeline Product */}
+                    <div className="bg-[#1f352d]/70 backdrop-blur rounded-lg border border-[#586a5d] p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-lg font-semibold text-white mb-6">New Products Launches</h2>
+                        </div>
+                        <div className="h-48">
+                            <ProductsChart data={weeklyProductsData} />
                         </div>
                     </div>
                 </div>

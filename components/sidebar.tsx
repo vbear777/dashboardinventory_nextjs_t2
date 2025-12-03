@@ -15,7 +15,7 @@ export default function Sidebar({
   ];
 
   return (
-    <div className="fixed left-0 top-0 bg-[#1f352d]/20 backdrop-blur-sm border-r border-[#cdd1c3] text-[#cdd1c3] w-64 min-h-screen p-6 z-10">
+    <div className="fixed left-0 top-0 bg-[#1f352d]/20 backdrop-blur-sm border-r border-[#cdd1c3]/40 text-[#cdd1c3] w-64 min-h-screen p-6 z-10">
       <div className="mb-8">
         <div className="flex items-center space-x-2 mb-4">
           <BarChart3 className="w-7 h-7" />
