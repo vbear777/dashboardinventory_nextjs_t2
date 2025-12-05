@@ -1,3 +1,4 @@
+import Pagination from "@/components/pagination";
 import Sidebar from "@/components/sidebar";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -6,7 +7,7 @@ import { deleteProduct } from "@/lib/actions/products";
 export default async function InventoryPage({
         searchParams
     }: {
-        searchParams: Promise<{ q?: string }>;
+        searchParams: Promise<{ q?: string, page?: string }>;
     }) {
 
     const user = await getCurrentUser();
@@ -14,12 +15,33 @@ export default async function InventoryPage({
 
     const params = await searchParams;
     const q = (params.q ?? "").trim();
+    const page = Math.max(1, Number(params.page ?? 1));
+    const pageSize = 10;
+
+    const where = {
+        userId,
+        ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
+    };
 
     const totalProducts = await prisma.product.findMany({ 
-        where: { userId, name: { contains: q } },
+        where,
     });
+
+    const [totalCount, items] = await Promise.all([
+        prisma.product.count({where}),
+        prisma.product.findMany({
+            where,
+            orderBy: {createdAt: "desc"},
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+        }),
+    ]);
+
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    
+
     return (
-        <div className="min-h-screen bg-[url('/images/space.jpg')] bg-cover bg-center bg-no-repeat">
+        <div className="min-h-screen bg-[url('/images/aurora.jpg')] bg-cover bg-center bg-no-repeat">
             <Sidebar currentPath="/inventory" />
             <main className="ml-64 p-8">
                 <div className="mb-8">
@@ -70,7 +92,7 @@ export default async function InventoryPage({
                             </thead>
 
                             <tbody className="bg-[#2f5747]/70 backdrop-blur-sm divide-y divide-white/20 border-t-2 border-b-2 border-white">
-                                {totalProducts.map((product, key) => (
+                                {items.map((product, key) => (
                                     <tr key={key} className="hover:bg-[#1f352d]">
                                         <td className="px-6 py-4 text-sm text-white">
                                             {product.name}
@@ -103,6 +125,24 @@ export default async function InventoryPage({
                             </tbody>
                         </table>
                     </div>
+
+                    {totalPages > 1 && 
+                    <div className="backdrop-blur-md 
+                                    bg-white/10 
+                                    border border-white/20 
+                                    rounded-xl 
+                                    shadow-lg ">
+                        <Pagination 
+                            currentPage={page}
+                            totalPages={totalPages}
+                            baseUrl="/inventory"
+                            searchParams={{
+                                q,
+                                pageSize: String(pageSize),
+                            }} 
+                        />
+                    </div>    
+                    }
                 </div>
             </main>
         </div>
