@@ -103,5 +103,5 @@ export default async function AddProductPage() {
                 </div>
             </main>
         </div>
-    )
+    );
 }
