@@ -277,6 +277,9 @@ export default async function DashboardPage() {
                         </div>
                     </div>
 
+                </div>
+                <div className="top-4 font-sans right-6 text-xs text-[#cdd1c3] opacity-70">
+                    email: hanifwalian@gmail.com
                 </div> 
             </main>
         </div>
